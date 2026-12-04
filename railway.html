@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#3db4ea" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="Chuff Island Railway — lay track across a toy island, bridge the river, tunnel through the hills and run cheerful steam engines with faces." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" />
+    <link rel="stylesheet" href="/src/railway.css" />
+    <title>Chuff Island Railway — Red Haven</title>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="labels" class="labels"></div>
+
+    <!-- ================= HUD ================= -->
+    <div id="hud" class="hud hidden">
+      <div class="top">
+        <button id="menuBtn" class="ibtn" aria-label="Pause menu" title="Menu (Esc)">☰</button>
+        <div class="chip"><i>🪙</i><div><small>Money</small><b id="hMoney">$0</b></div></div>
+        <div class="chip"><i id="hSun">🌤️</i><div><small id="hDay">Day 1</small><span class="daybar"><i id="hDayBar"></i></span></div></div>
+        <div class="chip"><i>📈</i><div><small>Yesterday</small><b id="hProfit">—</b></div></div>
+        <button class="chip goal" id="goalChip" aria-label="Current goal">
+          <i>🎯</i><div><small id="goalLabel">Goal 1</small><b id="goalText"></b><span class="bar"><i id="goalBar"></i></span></div>
+        </button>
+        <div class="spacer"></div>
+        <div class="speed" id="speed" role="group" aria-label="Game speed">
+          <button data-sp="0" aria-label="Pause" title="Pause (Space)">⏸</button>
+          <button data-sp="1" aria-label="Play" title="Play">▶</button>
+          <button data-sp="2" aria-label="Fast" title="Fast">⏩</button>
+          <button data-sp="4" aria-label="Fastest" title="Fastest">⏭</button>
+        </div>
+        <div class="btns">
+          <button id="rotL" class="ibtn" aria-label="Rotate view left" title="Rotate (Q)">⟲</button>
+          <button id="rotR" class="ibtn" aria-label="Rotate view right" title="Rotate (E)">⟳</button>
+          <button id="trainsBtn" class="ibtn" aria-label="Engines" title="Engines (T)">🚂</button>
+          <button id="bookBtn" class="ibtn" aria-label="Accounts" title="Accounts (B)">📒</button>
+        </div>
+      </div>
+
+      <div id="banner" class="banner hidden"></div>
+      <aside id="panel" class="panel hidden" aria-live="polite"></aside>
+
+      <div class="bottom">
+        <div id="tip" class="tip hidden"></div>
+        <div id="sub" class="sub hidden">
+          <span class="sub-label">Water crossings:</span>
+          <button data-bridge="1" class="on">🪵 Trestle <small>$45 · slow</small></button>
+          <button data-bridge="2">🧱 Viaduct <small>$110 · full speed</small></button>
+          <span class="sub-note">⛰️ Rock is tunnelled automatically ($160 a tile)</span>
+        </div>
+        <nav id="tools" class="tools" aria-label="Tools">
+          <button data-tool="look" class="on" title="Look and select (1)"><i>👆</i><b>Look</b></button>
+          <button data-tool="track" title="Lay track (2)"><i>🛤️</i><b>Track</b></button>
+          <button data-tool="station" title="Station (3)"><i>🚉</i><b>Station</b><small>$200</small></button>
+          <button data-tool="signal" title="Signal (4)"><i>🚦</i><b>Signal</b><small>$50</small></button>
+          <button data-tool="remove" title="Remove (5)"><i>🧨</i><b>Remove</b></button>
+          <button data-tool="undo" title="Undo (Ctrl+Z)"><i>↩️</i><b>Undo</b></button>
+        </nav>
+      </div>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+
+    <!-- ================= TITLE ================= -->
+    <section id="title" class="screen title">
+      <a class="home" href="index.html">← Games</a>
+      <div class="title-card">
+        <div class="logo" aria-label="Chuff Island Railway">
+          <span class="l1">CHUFF ISLAND</span>
+          <span class="l2">RAILWAY</span>
+        </div>
+        <p class="tag">Lay track · bridge the river · tunnel the hills · run happy steam engines</p>
+        <div class="paint">
+          <p class="paint-head">Paint Pip, your first engine</p>
+          <div class="swatches" id="swatches" role="radiogroup" aria-label="Pip's colour">
+            <button data-color="red" role="radio" aria-checked="true"><img alt="" /><b>Red</b><small>Classic</small></button>
+            <button data-color="blue" role="radio" aria-checked="false"><img alt="" /><b>Blue</b></button>
+            <button data-color="yellow" role="radio" aria-checked="false"><img alt="" /><b>Yellow</b></button>
+          </div>
+        </div>
+        <nav class="menu">
+          <button class="mcard c-cont hidden" id="mCont"><i>▶️</i><b>Continue</b><small id="mContInfo"></small></button>
+          <button class="mcard c-story" id="mStory"><i>🗺️</i><b>Story</b><small>8 goals to open up the island</small></button>
+          <button class="mcard c-free" id="mFree"><i>🚂</i><b>Free Play</b><small>Build your own railway business</small></button>
+          <button class="mcard c-sand" id="mSand"><i>🏗️</i><b>Sandbox</b><small>Unlimited money, no pressure</small></button>
+        </nav>
+        <div class="title-foot">
+          <button id="mSound" class="pill">🔊 Sound on</button>
+          <button id="mQuality" class="pill">✨ High detail</button>
+          <button id="mHelp" class="pill">❓ How to play</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
+
+    <script type="module" src="/src/railway.js"></script>
+  </body>
+</html>
